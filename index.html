@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>10をつくるゲーム</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  text-align: center;
+  background-color: #eef;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+#question {
+  font-size: 60px;
+  margin: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 60px);
+  gap: 10px;
+  justify-content: center;
+}
+
+button {
+  font-size: 20px;
+  padding: 10px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>10をつくるゲーム（30びょう）</h1>
+
+<p>のこり時間: <span id="time">30</span>びょう</p>
+<p>スコア: <span id="score">0</span></p>
+<p id="message">スタートをおしてね！</p>
+
+<div id="question">？</div>
+
+<div class="grid" id="buttons"></div>
+
+<br>
+<button onclick="startGame()">スタート</button>
+
+<script>
+let current = 0;
+let score = 0;
+let time = 30;
+let timer;
+let playing = false;
+
+// 問題をつくる
+function newQuestion() {
+  current = Math.floor(Math.random() * 9) + 1;
+  document.getElementById("question").textContent = current;
+  document.getElementById("message").textContent = "いくつで10になる？";
+}
+
+// スタート
+function startGame() {
+  score = 0;
+  time = 30;
+  playing = true;
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("time").textContent = time;
+
+  newQuestion();
+
+  clearInterval(timer);
+  timer = setInterval(function() {
+    time--;
+    document.getElementById("time").textContent = time;
+
+    if (time === 0) {
+      clearInterval(timer);
+      playing = false;
+      document.getElementById("message").textContent = "おわり！";
+      document.getElementById("question").textContent = "？";
+    }
+  }, 1000);
+}
+
+// 答え
+function answer(n) {
+  if (!playing) return;
+
+  if (current + n === 10) {
+    score++;
+    document.getElementById("message").textContent = "せいかい！";
+  } else {
+    document.getElementById("message").textContent = "ちがう！";
+  }
+
+  document.getElementById("score").textContent = score;
+  newQuestion();
+}
+
+// ボタン作る
+const area = document.getElementById("buttons");
+for (let i = 1; i <= 9; i++) {
+  let btn = document.createElement("button");
+  btn.textContent = i;
+  btn.onclick = function() { answer(i); };
+  area.appendChild(btn);
+}
+</script>
+
+</body>
+</html>
